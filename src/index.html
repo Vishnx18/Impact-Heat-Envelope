@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Impact Heat Envelope · Day 008</title><style>/*style*/</style></head>
+<body><header><b>Impact Heat Envelope</b><small>ENGINEERING 365　/　008</small><button id="save">Export JSON ↓</button></header>
+<main><small>TEST RIG　 /　 THERMAL MEMORY</small><h1>How long should the rig cool?</h1>
+<p>Eight impacts repeat in batches. A must precede B, C before D, E before F and G before H. Compare repeating A–H with changing the order between batches.</p>
+<section>
+<label>Impact spacing <output id="dwellOut"></output><input type="range" id="dwell" min=".5" max="6" step=".01" value="2"></label>
+<label>Rise limit <output id="limitOut"></output><input type="range" id="limit" min="3" max="30" step=".5" value="15"></label>
+<label>Cooling time constant <output id="tauOut"></output><input type="range" id="tau" min="4" max="24" step="1" value="12"></label>
+<label>Loss coefficient <output id="alphaOut"></output><input type="range" id="alpha" min="0" max=".9" step=".05" value=".45"></label>
+</section>
+<div id="message" role="status"></div>
+<div class="grid"><article class="scene"><small>AFTER EACH IMPACT　 /　 K ABOVE AMBIENT</small><h2 id="peak"></h2><div id="plot"></div>
+<div class="legend"><span>● Order switch</span><span>● Repeating A–H</span><span>┄ Rise limit</span></div></article>
+<article><small>SEQUENCE TO REPLAY</small><h2>Heat the rig, then switch</h2>
+<p>Repeat this batch to approach the hottest boundary.</p><div class="path" id="warm"></div>
+<p>Then run this order. Highlighted impacts lead to the limiting peak.</p><div class="path" id="switch"></div>
+<div id="compare"></div><button id="apply">Apply spacing ↑</button></article></div>
+<article><small>IMPACT LIBRARY　 /　 5 kg EFFECTIVE MASS</small><div class="scroll"><table><thead><tr><th>Impact</th><th>Speed m/s</th><th>Restitution</th><th>Heat J</th><th>Rise K</th></tr></thead><tbody id="rows"></tbody></table></div></article>
+<footer>Synthetic Hunt–Crossley contacts · 4 J/K lumped heat capacity · 100% of lost energy retained initially. Bars show post-impact samples. Peaks are limiting values after repeated batches. Spacing is rounded up to 0.01 s. No material calibration or equipment rating. AI-assisted lab for Vishnu Karthick Pandian C.</footer>
+</main><script type="module">/*script*/</script></body></html>

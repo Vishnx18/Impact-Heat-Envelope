@@ -1,0 +1,192 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Impact Heat Envelope · Day 008</title><style>*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#163247;font:15px/1.5 system-ui,sans-serif}header{background:#10293b;color:white;padding:17px 5%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}b{font-size:19px}small{font:600 12px monospace;letter-spacing:1.4px;color:#00756c}header small,.scene small{color:#77ddce}button,select{border:1px solid #bacad3;border-radius:7px;background:white;color:inherit;padding:10px;font:inherit}button{margin-left:auto;background:#8ce8da;color:#10293b;border:none;font-weight:650;cursor:pointer}
+main{width:min(1120px,93%);margin:30px auto}h1,h2{letter-spacing:-.04em;margin:7px 0;line-height:1.18}h1{font-size:clamp(28px,4vw,43px)}h2{font-size:21px}p,footer{color:#496273;margin:10px 0 18px}section,.grid{display:grid;gap:16px}section,article{background:white;border-radius:14px;padding:22px;border:1px solid #dbe3e9}section{grid-template-columns:repeat(4,1fr)}label{font-weight:600}input,select{width:100%;display:block;margin-top:8px}input{height:30px;accent-color:#00756c}output{float:right;color:#00756c;font-variant-numeric:tabular-nums}
+#message{margin:15px 0;padding:13px 18px;font-weight:600;border-radius:8px;background:#d1eee7;color:#06554f}#message.warn{color:#843807;background:#ffe8cb}.grid{grid-template-columns:1.65fr 1fr;margin-bottom:16px}.scene{background:#10293b;color:#fff}.legend{color:#62efcc;display:flex;gap:16px;flex-wrap:wrap}.legend span:nth-child(2){color:#ffab68}.legend span:last-child{color:#bbccda}svg{width:100%}#chart{margin:26px 0}#chart strong{float:right}i{display:block;background:#e6eef3;margin:7px 0 16px;border-radius:5px}i div{height:11px;background:#008775;border-radius:5px}i:last-child div{background:#5376a5}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:right;border-bottom:1px solid #deeaee}th{background:#eef4f7}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}article,label{min-width:0}footer{font-size:13px;margin:20px 0}
+@media(max-width:850px){section{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}header small{display:none}}@media(max-width:540px){section{grid-template-columns:1fr}header{gap:5px;padding:12px 3%}b{font-size:16px}button{font-size:12px}article{padding:14px}td,th{padding:5px;font-size:12px}.legend{font-size:12px;gap:10px}main{margin-top:16px}}
+#compare{margin-top:12px;font-variant-numeric:tabular-nums}#compare div{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid #e0e9eb}
+.key{color:#007469;font-size:13px}.key span{color:#855643}.scene svg{margin:18px 0}.scene h2{font-variant-numeric:tabular-nums}#plot{max-height:230px}
+#strip{position:relative;height:18px;background:#e0eaf1;border-radius:5px}#strip span{position:absolute;height:100%;background:#c56526}#strip b{position:absolute;top:-4px;bottom:-4px;width:3px;background:#10293b}.ticks{display:flex;justify-content:space-between;font:13px monospace;margin-top:6px}#replay{margin-top:18px}#intervals{margin-top:10px;line-height:1.9;font-variant-numeric:tabular-nums}#intervals strong{display:inline-block;min-width:70px}#plot{max-height:none}
+#chart i{position:relative}#chart i:after{content:"";position:absolute;left:var(--limit);top:-4px;bottom:-4px;border-left:2px solid #b94700}tr.focus{background:#e0f5ef}tr.fail td:last-child{color:#9f3c03}#plot svg{display:block}#chart{margin:16px 0}#compare{font-size:14px}
+.path{display:flex;gap:5px}.path span{background:#e9eff3;padding:5px 0;flex:1;text-align:center;font:bold 15px monospace;border-radius:4px}.path .hot{background:#087568;color:white}article p{margin:11px 0 7px}#apply{margin:14px 0 0}button:disabled{opacity:.45;cursor:default}#plot svg{display:block;margin:12px 0}.scene{display:flex;flex-direction:column;justify-content:center}
+</style></head>
+<body><header><b>Impact Heat Envelope</b><small>ENGINEERING 365　/　008</small><button id="save">Export JSON ↓</button></header>
+<main><small>TEST RIG　 /　 THERMAL MEMORY</small><h1>How long should the rig cool?</h1>
+<p>Eight impacts repeat in batches. A must precede B, C before D, E before F and G before H. Compare repeating A–H with changing the order between batches.</p>
+<section>
+<label>Impact spacing <output id="dwellOut"></output><input type="range" id="dwell" min=".5" max="6" step=".01" value="2"></label>
+<label>Rise limit <output id="limitOut"></output><input type="range" id="limit" min="3" max="30" step=".5" value="15"></label>
+<label>Cooling time constant <output id="tauOut"></output><input type="range" id="tau" min="4" max="24" step="1" value="12"></label>
+<label>Loss coefficient <output id="alphaOut"></output><input type="range" id="alpha" min="0" max=".9" step=".05" value=".45"></label>
+</section>
+<div id="message" role="status"></div>
+<div class="grid"><article class="scene"><small>AFTER EACH IMPACT　 /　 K ABOVE AMBIENT</small><h2 id="peak"></h2><div id="plot"></div>
+<div class="legend"><span>● Order switch</span><span>● Repeating A–H</span><span>┄ Rise limit</span></div></article>
+<article><small>SEQUENCE TO REPLAY</small><h2>Heat the rig, then switch</h2>
+<p>Repeat this batch to approach the hottest boundary.</p><div class="path" id="warm"></div>
+<p>Then run this order. Highlighted impacts lead to the limiting peak.</p><div class="path" id="switch"></div>
+<div id="compare"></div><button id="apply">Apply spacing ↑</button></article></div>
+<article><small>IMPACT LIBRARY　 /　 5 kg EFFECTIVE MASS</small><div class="scroll"><table><thead><tr><th>Impact</th><th>Speed m/s</th><th>Restitution</th><th>Heat J</th><th>Rise K</th></tr></thead><tbody id="rows"></tbody></table></div></article>
+<footer>Synthetic Hunt–Crossley contacts · 4 J/K lumped heat capacity · 100% of lost energy retained initially. Bars show post-impact samples. Peaks are limiting values after repeated batches. Spacing is rounded up to 0.01 s. No material calibration or equipment rating. AI-assisted lab for Vishnu Karthick Pandian C.</footer>
+</main><script type="module">const defaults={
+  "speeds":[0.7,3,1,2.5,0.9,2.9,1.2,2.2],
+  "before":[[0,1],[2,3],[4,5],[6,7]],
+  "mass":5,"alpha":0.45,"capacity":4,"tau":12,"dwell":2,"limit":15
+};
+// SI units. Indices start at 0. The supplied order must be a legal baseline.
+function bounded(value,lo,hi) {
+  if(!Number.isFinite(value)||value<lo||value>hi)throw new RangeError('Expected number in ['+lo+', '+hi+']');
+}
+function check(s) {
+  if(!s||!Array.isArray(s.speeds)||!Array.isArray(s.before))throw new RangeError('Missing speeds or precedence');
+  const n=s.speeds.length;
+  bounded(n,1,14);
+  const requires=new Int32Array(n);
+  for(const pair of s.before) {
+    if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isInteger)||
+       pair[0]<0||pair[1]>=n||pair[0]>=pair[1])throw new RangeError('Require zero-based edges i < j in nominal order');
+    requires[pair[1]]|=1<<pair[0];
+  }
+  bounded(s.capacity,1,500);bounded(s.tau,1,120);bounded(s.dwell,.05,600);bounded(s.limit,.1,500);
+  return requires;
+}
+// I(x) = x - ln(1+x); avoid subtracting nearly equal numbers near zero.
+function primitive(x) {
+  if(Math.abs(x)>.01)return x-Math.log1p(x);
+  let y=0;
+  for(let k=12;k>=2;k--)y=1/k-x*y;
+  return x*x*y;
+}
+function pulse(speed,mass,alpha) {
+  bounded(speed,.1,5);bounded(mass,.1,50);bounded(alpha,0,1);
+  const a=alpha*speed;
+  if(a===0)return {speed,restitution:1,heat:0};
+  if(a<1e-6){
+    const loss=2*a/3-4*a*a/9;
+    return {speed,restitution:1-loss,heat:mass*speed*speed*loss*(2-loss)/2};
+  }
+  const target=primitive(a);
+  let lo=0,hi=Math.min(1,a);
+  for(let i=0;i<60;i++){
+    const mid=(lo+hi)/2;
+    if(primitive(-mid)<target)lo=mid;else hi=mid;
+  }
+  const e=(lo+hi)/(2*a);
+  return {speed,restitution:e,heat:mass*speed*speed*(1-e)*(1+e)/2};
+}
+// Each reachable subset retains its hottest endpoint. Future maps are increasing.
+function solve(rise,requires,tau,dwell) {
+  const n=rise.length,full=(1<<n)-1,q=Math.exp(-dwell/tau);
+  const temp=new Float64Array(full+1).fill(-Infinity),last=new Int8Array(full+1);
+  temp[0]=0;
+  let states=0;
+  for(let mask=0;mask<=full;mask++){
+    if(temp[mask]===-Infinity)continue;
+    states++;
+    for(let j=0;j<n;j++){
+      const bit=1<<j;
+      if((mask&bit)||(requires[j]&mask)!==requires[j])continue;
+      const next=mask|bit,t=temp[mask]*q+rise[j];
+      if(t>temp[next]){temp[next]=t;last[next]=j;}
+    }
+  }
+  const denom=-Math.expm1(-n*dwell/tau);
+  const boundary=temp[full]/denom;
+  let peak=-Infinity,critical=0;
+  for(let mask=1;mask<=full;mask++){
+    if(temp[mask]===-Infinity)continue;
+    let size=0;
+    for(let m=mask;m;m&=m-1)size++;
+    const value=temp[mask]+boundary*Math.exp(-size*dwell/tau);
+    if(value>peak){peak=value;critical=mask;}
+  }
+  function order(mask){
+    const path=[];
+    while(mask){const i=last[mask];path.push(i);mask^=1<<i;}
+    return path.reverse();
+  }
+  const nominal=rise.map((_,i)=>i);
+  const witness=order(critical).concat(nominal.filter(i=>!(critical&(1<<i))));
+  function replay(path,start){
+    let t=start;
+    return path.map(i=>({i,rise:t=q*t+rise[i]}));
+  }
+  const nominalStart=replay(nominal,0).at(-1).rise/denom;
+  const baseline=replay(nominal,nominalStart);
+  return {states,boundary,peak,warmup:order(full),trace:replay(witness,boundary),
+    prefix:order(critical),baseline,nominalPeak:Math.max(...baseline.map(x=>x.rise))};
+}
+function study(s) {
+  const requires=check(s);
+  const pulses=Array.from(s.speeds,v=>pulse(v,s.mass,s.alpha));
+  const rise=pulses.map(p=>p.heat/s.capacity);
+  const at=t=>solve(rise,requires,s.tau,t);
+  const result=at(s.dwell);
+  let minimum=null;
+  // Dwell search includes both endpoints. Null means outside supported range.
+  if(at(600).peak<=s.limit){
+    let lo=.05,hi=600;
+    if(at(lo).peak<=s.limit)hi=lo;
+    else for(let i=0;i<36;i++){
+      const mid=(lo+hi)/2;
+      if(at(mid).peak>s.limit)lo=mid;else hi=mid;
+    }
+    minimum=hi;
+  }
+  return {settings:s,pulses,...result,minimum,pass:result.peak<=s.limit,nominalPass:result.nominalPeak<=s.limit};
+}
+
+
+const el=id=>document.getElementById(id),letter=i=>String.fromCharCode(65+i);
+const fixed=x=>x.toFixed(3);
+function chart(r){
+  const max=1.15*Math.max(r.peak,r.settings.limit);
+  const y=v=>260-235*v/max;
+  let body='';
+  for(let i=0;i<8;i++){
+    const x=64+71*i;
+    for(const [series,dx,color] of [[r.trace,0,'#62efcc'],[r.baseline,24,'#ffab68']]){
+      const p=series[i],top=y(p.rise);
+      body+='<rect x="'+(x+dx)+'" y="'+top+'" width="21" height="'+(260-top)+'" rx="3" fill="'+color+'"><title>'+letter(p.i)+' · '+fixed(p.rise)+' K</title></rect>';
+    }
+    body+='<text text-anchor="middle" x="'+(x+22)+'" y="286">'+(i+1)+'</text>';
+  }
+  const line=y(r.settings.limit);
+  return '<svg viewBox="0 0 640 314" role="img" aria-label="Post-impact rises by slot" fill="#dbe8ed" font-size="16">'+
+  '<text x="0" y="27">'+max.toFixed(1)+'</text><text x="20" y="260">0</text><text x="275" y="310">Impact slot</text>'+
+  '<path stroke="#6c8290" d="M50 25V260H626" fill="none"/>'+body+
+  '<path d="M50 '+line+'H625" stroke="white" stroke-dasharray="5 5" stroke-width="2"/><text x="0" y="'+(line+4)+'">'+r.settings.limit+'</text></svg>';
+}
+let report;
+function draw(){
+  const s={...defaults};
+  for(const [id,unit] of Object.entries({dwell:'s',limit:'K',tau:'s',alpha:'s/m'})){
+    s[id]=Number(el(id).value);
+    el(id+'Out').textContent=s[id]+' '+unit;
+  }
+  report=study(s);
+  const r=report,t=r.minimum===null?null:Math.ceil(100*r.minimum)/100;
+  const label=t===null?'No solution up to 600 s':t.toFixed(2)+' s minimum at 0.01 s resolution';
+  el('message').textContent=(r.pass?'Both pass':r.nominalPass?'Repeating A–H passes, switching exceeds limit':'Both exceed limit')+'　 /　 '+label;
+  el('message').className=r.pass?'':'warn';
+  el('peak').textContent=fixed(r.peak)+' K vs '+fixed(r.nominalPeak)+' K';
+  el('plot').innerHTML=chart(r);
+  const path=(ids,n)=>ids.map((i,j)=>'<span class="'+(j<n?'hot':'')+'">'+letter(i)+'</span>').join('');
+  el('warm').innerHTML=path(r.warmup,0);el('switch').innerHTML=path(r.trace.map(a=>a.i),r.prefix.length);
+  el('compare').innerHTML=[['Boundary rise',fixed(r.boundary)+' K'],['Peak slot',r.prefix.length],['Headroom',fixed(s.limit-r.peak)+' K']].map(([a,b])=>'<div>'+a+'<strong>'+b+'</strong></div>').join('');
+  el('apply').disabled=t===null||t<.5||t>6;
+  el('apply').textContent=el('apply').disabled?'Outside slider range':'Apply '+t.toFixed(2)+' s spacing';
+  el('rows').innerHTML=r.pulses.map((p,i)=>'<tr>'+[letter(i),p.speed,fixed(p.restitution),fixed(p.heat),fixed(p.heat/s.capacity)].map(a=>'<td>'+a+'</td>').join('')+'</tr>').join('');
+}
+function refresh(){
+  try{draw();el('save').disabled=false;}
+  catch(e){report=null;el('save').disabled=el('apply').disabled=true;el('message').textContent=e.message;}
+}
+for(const id of ['dwell','limit','tau','alpha'])el(id).oninput=refresh;
+el('apply').onclick=()=>{el('dwell').value=Math.ceil(report.minimum*100)/100;refresh();};
+el('save').onclick=()=>{
+  if(!report)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));
+  a.download='impact-study.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+refresh();
+</script></body></html>
