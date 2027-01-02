@@ -28,7 +28,7 @@ For the browser check install playwright==1.62.0, run `python -m playwright inst
 
 [Contribution and search](NOVELTY.md) · [Independent results](benchmarks/reference.json) · [Performance](benchmarks/results.json)
 
-AI-assisted design, code, synthetic experiment, documentation and tests. Personal work awaits confirmation. The layout, CLI wrapper, build and CI adapt [Day 007](https://github.com/Vishnx18/Damper-Stop-Selector/tree/ef18b7613a0558ef29523962189bd6019d0b4c53). No prior solver is required.
+Design, implementation, synthetic experiments, documentation and tests were AI-assisted. Independent personal contributions beyond the portfolio brief are not documented. The layout, CLI wrapper, build and CI adapt [Day 007](https://github.com/Vishnx18/Damper-Stop-Selector/tree/ef18b7613a0558ef29523962189bd6019d0b4c53). No prior solver is required.
 
 ## Engineering notes
 
